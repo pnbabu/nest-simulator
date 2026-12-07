@@ -1,0 +1,26 @@
+# .github/workflows/debug-token.yml
+name: Debug dispatch token
+
+on:
+  push:
+    branches: [fix_extension_module_dispatch]
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check token
+        env:
+          TOKEN: ${{ secrets.NEST_EXTENSION_MODULE_TRIGGER_TOKEN }}
+        run: |
+          echo "length: ${#TOKEN}"
+          echo "prefix: ${TOKEN:0:4}"
+          echo "has whitespace: $([[ "$TOKEN" =~ [[:space:]] ]] && echo yes || echo no)"
+          curl -s -o /dev/null -w "GET /user: HTTP %{http_code}\n" \
+            -H "Authorization: Bearer $TOKEN" \
+            https://api.github.com/user
+          curl -s -o /dev/null -w "GET target repo: HTTP %{http_code}\n" \
+            -H "Authorization: Bearer $TOKEN" \
+            https://api.github.com/repos/nest/nest-extension-module
