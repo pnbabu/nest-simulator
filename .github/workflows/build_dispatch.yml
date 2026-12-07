@@ -16,6 +16,17 @@ jobs:
         with:
           egress-policy: audit
           disable-telemetry: true
+      
+      - name: Debug token
+        env:
+          TOKEN: ${{ secrets.NEST_EXTENSION_MODULE_TRIGGER_TOKEN }}
+        run: |
+          echo "length: ${#TOKEN}"
+          echo "prefix: ${TOKEN:0:4}"
+          echo "has whitespace: $([[ "$TOKEN" =~ [[:space:]] ]] && echo yes || echo no)"
+          curl -s -o /dev/null -w "HTTP %{http_code}\n" \
+            -H "Authorization: Bearer $TOKEN" \
+            https://api.github.com/user
 
       - name: Trigger nest/nest-extension-module CI
         uses: peter-evans/repository-dispatch@5fc4efd1a4797ddb68ffd0714a238564e4cc0e6f # v4.0.0
